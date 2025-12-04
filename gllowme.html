@@ -1,0 +1,639 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>GlowMe – Smart Grooming Assistant</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .app {
+      background: white;
+      padding: 20px 24px;
+      border-radius: 16px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.15);
+      max-width: 420px;
+      width: 100%;
+    }
+    h1, h2 {
+      text-align: center;
+      color: #0058A3; /* IKEA blue */
+      margin-top: 0;
+    }
+    p {
+      text-align: center;
+    }
+    .btn-row {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin: 15px 0;
+    }
+    button {
+      padding: 10px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: bold;
+      background: #FFDA1A; /* IKEA yellow */
+    }
+    button:hover {
+      opacity: 0.9;
+    }
+    .back {
+      background: #ddd;
+      margin-top: 10px;
+    }
+    ul {
+      padding-left: 16px;
+      text-align: left;
+    }
+    .logo-box {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 10px;
+    }
+    .ikea-logo {
+      background: #0058A3;
+      color: #FFDA1A;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: bold;
+      letter-spacing: 1px;
+      font-size: 14px;
+    }
+    .small-text {
+      font-size: 12px;
+      color: #777;
+    }
+    video {
+      width: 100%;
+      border-radius: 12px;
+      background: #000;
+      margin-bottom: 10px;
+      transition: filter 0.2s ease, box-shadow 0.2s ease;
+    }
+    .help-text {
+      text-align: left;
+      font-size: 14px;
+      color: #444;
+    }
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      justify-content: center;
+    }
+    .filter-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+      border-radius: 999px;
+      background: #eee;
+      font-weight: normal;
+      border: none;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: #0058A3;
+      color: #fff;
+    }
+    .light-control {
+      margin-bottom: 10px;
+      font-size: 12px;
+      color: #444;
+      text-align: center;
+    }
+    .light-control input {
+      width: 100%;
+    }
+    .rating-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .rating-btn {
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 999px;
+      background: #eee;
+      border: none;
+      cursor: pointer;
+    }
+    .section-title {
+      font-weight: bold;
+      margin: 6px 0 2px;
+      text-align: left;
+    }
+    /* Feedback inputs */
+    .fb-label {
+      text-align: left;
+      font-size: 13px;
+      margin: 6px 0 2px;
+    }
+    select, textarea {
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      padding: 6px;
+      font-size: 13px;
+      box-sizing: border-box;
+    }
+    textarea {
+      min-height: 70px;
+      resize: vertical;
+    }
+    /* Try-on active video glow */
+    .tryon-active {
+      box-shadow: 0 0 0 3px #FFDA1A, 0 0 18px rgba(255, 218, 26, 0.7);
+    }
+    .status-text {
+      font-size: 11px;
+      color: #555;
+      text-align: left;
+      margin: 4px 0 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="logo-box">
+      <div class="ikea-logo">IKEA</div>
+    </div>
+    <h1>GlowMe</h1>
+    <p id="subtitle">Smart unisex grooming & beauty assistant (AI concept demo)</p>
+
+    <!-- 🏠 HOMEPAGE SCREEN -->
+    <div id="screen-home">
+      <h2>Welcome</h2>
+      <p class="small-text">
+        GlowMe is a concept smart mirror assistant designed for<br>
+        <b>makeup, beard grooming, and skincare</b> in one unisex system.
+      </p>
+      <ul class="help-text">
+        <li>Uses your camera (demo only) to preview your look.</li>
+        <li>Simple filters and lighting controls to simulate a smart mirror.</li>
+        <li>AI tips are written as examples for your university project.</li>
+      </ul>
+      <div class="btn-row">
+        <button onclick="showScreen('menu')">▶ Continue to App</button>
+        <button onclick="showScreen('help')">❓ Help Centre</button>
+      </div>
+      <p class="small-text">
+        University project – not connected to real IKEA systems yet.
+      </p>
+    </div>
+
+    <!-- START / MAIN MENU SCREEN -->
+    <div id="screen-menu" style="display:none;">
+      <h2>Main Menu</h2>
+      <div class="btn-row">
+        <button onclick="showScreen('camera')">▶ Start</button>
+        <button onclick="showScreen('help')">❓ Help Centre</button>
+        <button onclick="showScreen('feedback')">💬 Feedback</button>
+      </div>
+      <p class="small-text">
+        Simple demo version for a university project.<br>
+        Not connected to a real mirror yet.
+      </p>
+      <button class="back" onclick="showScreen('home')">← Back to Home</button>
+    </div>
+
+    <!-- HELP CENTRE SCREEN -->
+    <div id="screen-help" style="display:none;">
+      <h2>Help Centre</h2>
+      <p class="help-text">
+        • Tap <b>Start</b> to open the camera screen.<br>
+        • Choose whether you want AI assistance for
+        <b>Makeup</b>, <b>Beard Grooming</b>, or <b>Skincare</b>.<br>
+        • This is only a <b>concept demo</b> – the final version would
+        connect to a real GlowMe smart mirror, use AI analysis,
+        and sync with IKEA smart lighting and product suggestions.
+      </p>
+      <hr>
+      <p class="help-text">
+        <b>Customer Support (Oman)</b><br>
+        Phone: <a href="tel:+96822650000">+968 22 650000</a><br><br>
+        <b>Store Location (for product issues)</b><br>
+        Sultan Qaboos St، مسقط،<br>
+        HCR4+2VG, شارع السلطان قابوس
+      </p>
+      <p class="help-text">
+        <b>IKEA Social Media</b><br>
+        Instagram: @ikea<br>
+        X (Twitter): @IKEA<br>
+        Facebook: IKEA
+      </p>
+      <button class="back" onclick="showScreen('menu')">← Back to Menu</button>
+    </div>
+
+    <!-- CAMERA + PURPOSE SELECTION SCREEN -->
+    <div id="screen-camera" style="display:none;">
+      <h2>Camera Preview</h2>
+      <video id="camera-main" autoplay playsinline></video>
+
+      <!-- FILTERS -->
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('none', this)">No Filter</button>
+        <button class="filter-btn" onclick="setFilter('soft', this)">Soft</button>
+        <button class="filter-btn" onclick="setFilter('bright', this)">Bright</button>
+        <button class="filter-btn" onclick="setFilter('warm', this)">Warm</button>
+        <button class="filter-btn" onclick="setFilter('cool', this)">Cool</button>
+        <button class="filter-btn" onclick="setFilter('dramatic', this)">Dramatic</button>
+      </div>
+
+      <!-- LIGHTING CONTROL -->
+      <div class="light-control">
+        Lighting level:
+        <br>
+        <span>Low</span>
+        <input id="light-range" type="range" min="0.7" max="1.3" step="0.05" value="1"
+               oninput="setLighting(this.value)">
+        <span>High</span>
+      </div>
+
+      <p class="small-text">
+        GlowMe AI analyzes your face (concept) based on camera, filters and lighting.<br>
+        Choose your purpose:
+      </p>
+      <div class="btn-row">
+        <button onclick="showScreen('makeup')">💄 Makeup Help (AI)</button>
+        <button onclick="showScreen('beard')">🧔 Beard Grooming (AI)</button>
+        <button onclick="showScreen('skin')">🧴 Skincare Check (AI)</button>
+      </div>
+      <button class="back" onclick="stopCamera(); showScreen('menu')">← Back to Menu</button>
+    </div>
+
+    <!-- MAKEUP SCREEN -->
+    <div id="screen-makeup" style="display:none;">
+      <h2>Makeup Assistant (AI)</h2>
+      <video id="camera-makeup" autoplay playsinline></video>
+
+      <!-- FILTERS + LIGHTING HERE TOO -->
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('none', this)">No Filter</button>
+        <button class="filter-btn" onclick="setFilter('soft', this)">Soft</button>
+        <button class="filter-btn" onclick="setFilter('bright', this)">Bright</button>
+        <button class="filter-btn" onclick="setFilter('makeup_glam', this)">Glam</button>
+      </div>
+      <div class="light-control">
+        Lighting level:
+        <br>
+        <span>Low</span>
+        <input type="range" min="0.7" max="1.3" step="0.05" value="1"
+               oninput="setLighting(this.value)">
+        <span>High</span>
+      </div>
+      <button style="margin-bottom:4px;" onclick="tryOn('makeup')">💋 Try On – Makeup Look</button>
+      <p id="status-makeup" class="status-text"></p>
+
+      <p class="small-text">
+        GlowMe AI (concept) helps you fix your shade match and overall makeup look.
+      </p>
+      <p class="section-title">AI Tips:</p>
+      <ul>
+        <li>Check if your foundation shade matches both your face and neck. If your neck looks lighter or darker, you may need a different shade.</li>
+        <li>Use the <b>Bright</b> filter and higher lighting to simulate daylight and see if the color is too orange, pink or grey.</li>
+        <li>Look at your jawline to make sure there is no harsh line between foundation and natural skin.</li>
+        <li>GlowMe AI can also suggest adjusting concealer brightness and setting powder in the full version.</li>
+      </ul>
+      <p class="section-title">Suggested products (example):</p>
+      <ul>
+        <li>Lightweight liquid foundation with neutral undertone.</li>
+        <li>Cream concealer one shade lighter for under eyes.</li>
+        <li>Translucent setting powder for oily areas.</li>
+        <li>Setting spray for long-wear finish.</li>
+      </ul>
+      <p class="small-text"><b>Rate this experience:</b></p>
+      <div class="rating-row">
+        <button class="rating-btn" onclick="rateExperience('Makeup AI assistance', 1)">1⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Makeup AI assistance', 2)">2⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Makeup AI assistance', 3)">3⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Makeup AI assistance', 4)">4⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Makeup AI assistance', 5)">5⭐</button>
+      </div>
+      <button class="back" onclick="showScreen('camera')">← Back</button>
+    </div>
+
+    <!-- BEARD SCREEN -->
+    <div id="screen-beard" style="display:none;">
+      <h2>Beard Grooming (AI)</h2>
+      <video id="camera-beard" autoplay playsinline></video>
+
+      <!-- FILTERS + LIGHTING HERE TOO -->
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('none', this)">No Filter</button>
+        <button class="filter-btn" onclick="setFilter('dramatic', this)">Sharp</button>
+        <button class="filter-btn" onclick="setFilter('cool', this)">Cool</button>
+        <button class="filter-btn" onclick="setFilter('beard_define', this)">Define Lines</button>
+      </div>
+      <div class="light-control">
+        Lighting level:
+        <br>
+        <span>Low</span>
+        <input type="range" min="0.7" max="1.3" step="0.05" value="1"
+               oninput="setLighting(this.value)">
+        <span>High</span>
+      </div>
+      <button style="margin-bottom:4px;" onclick="tryOn('beard')">🧔 Try On – Beard Focus</button>
+      <p id="status-beard" class="status-text"></p>
+
+      <p class="small-text">
+        GlowMe AI (concept) helps you see beard lines clearly and suggests grooming styles.
+      </p>
+      <p class="section-title">AI Tips:</p>
+      <ul>
+        <li>Use the <b>Sharp</b> or <b>Define Lines</b> filter to increase contrast and see beard edges and patchy areas clearly.</li>
+        <li>Line up both sides of your beard to follow the same angle from the mouth to the ears.</li>
+        <li>Use medium lighting to avoid strong shadows that hide the real beard shape.</li>
+        <li>In the full version, GlowMe AI would suggest styles (short, medium, full) based on your face shape.</li>
+      </ul>
+      <p class="section-title">Suggested products (example):</p>
+      <ul>
+        <li>Electric beard trimmer with adjustable length guards.</li>
+        <li>Beard oil for softness and shine.</li>
+        <li>Small beard comb to shape and detangle.</li>
+        <li>Aftershave balm for sensitive skin around beard lines.</li>
+      </ul>
+      <p class="small-text"><b>Rate this experience:</b></p>
+      <div class="rating-row">
+        <button class="rating-btn" onclick="rateExperience('Beard AI assistance', 1)">1⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Beard AI assistance', 2)">2⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Beard AI assistance', 3)">3⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Beard AI assistance', 4)">4⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Beard AI assistance', 5)">5⭐</button>
+      </div>
+      <button class="back" onclick="showScreen('camera')">← Back</button>
+    </div>
+
+    <!-- SKINCARE SCREEN -->
+    <div id="screen-skin" style="display:none;">
+      <h2>Skincare Assistant (AI)</h2>
+      <video id="camera-skin" autoplay playsinline></video>
+
+      <!-- FILTERS + LIGHTING HERE TOO -->
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('none', this)">No Filter</button>
+        <button class="filter-btn" onclick="setFilter('soft', this)">Soft</button>
+        <button class="filter-btn" onclick="setFilter('bright', this)">Bright</button>
+        <button class="filter-btn" onclick="setFilter('skin_clear', this)">Clear Skin</button>
+      </div>
+      <div class="light-control">
+        Lighting level:
+        <br>
+        <span>Low</span>
+        <input type="range" min="0.7" max="1.3" step="0.05" value="1"
+               oninput="setLighting(this.value)">
+        <span>High</span>
+      </div>
+      <button style="margin-bottom:4px;" onclick="tryOn('skin')">✨ Try On – Skincare View</button>
+      <p id="status-skin" class="status-text"></p>
+
+      <p class="small-text">
+        GlowMe AI (concept) helps you notice skin issues and suggests basic routines.
+      </p>
+      <p class="section-title">AI Tips:</p>
+      <ul>
+        <li>Use the <b>Soft</b> filter and normal lighting to see skin texture without being too harsh.</li>
+        <li>Look for repeated redness, acne or dryness on the cheeks, forehead and chin.</li>
+        <li>Use bright lighting to check dark circles and fine lines under the eyes.</li>
+        <li>The full AI version would track your skin over time and suggest routine changes.</li>
+      </ul>
+      <p class="section-title">Suggested products (example):</p>
+      <ul>
+        <li>Gentle facial cleanser (for your skin type: oily, dry, combination).</li>
+        <li>Hydrating moisturizer used twice a day.</li>
+        <li>Sunscreen SPF 30+ every morning.</li>
+        <li>Spot treatment for acne if needed.</li>
+      </ul>
+      <p class="small-text"><b>Rate this experience:</b></p>
+      <div class="rating-row">
+        <button class="rating-btn" onclick="rateExperience('Skincare AI assistance', 1)">1⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Skincare AI assistance', 2)">2⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Skincare AI assistance', 3)">3⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Skincare AI assistance', 4)">4⭐</button>
+        <button class="rating-btn" onclick="rateExperience('Skincare AI assistance', 5)">5⭐</button>
+      </div>
+      <button class="back" onclick="showScreen('camera')">← Back</button>
+    </div>
+
+    <!-- 📝 FEEDBACK SCREEN -->
+    <div id="screen-feedback" style="display:none;">
+      <h2>Feedback</h2>
+      <p class="small-text">
+        This page is for your project to show how users could give feedback<br>
+        on the GlowMe smart mirror and app.
+      </p>
+
+      <p class="fb-label"><b>1. What are you rating?</b></p>
+      <select id="feedback-topic">
+        <option value="Overall app">Overall GlowMe concept</option>
+        <option value="Makeup AI">Makeup AI assistance</option>
+        <option value="Beard AI">Beard AI assistance</option>
+        <option value="Skincare AI">Skincare AI assistance</option>
+        <option value="Camera & filters">Camera & filters</option>
+      </select>
+
+      <p class="fb-label"><b>2. How many stars?</b></p>
+      <select id="feedback-stars">
+        <option value="5">⭐⭐⭐⭐⭐ – Excellent</option>
+        <option value="4">⭐⭐⭐⭐ – Very good</option>
+        <option value="3">⭐⭐⭐ – Okay</option>
+        <option value="2">⭐⭐ – Needs improvement</option>
+        <option value="1">⭐ – Poor</option>
+      </select>
+
+      <p class="fb-label"><b>3. Any comments?</b></p>
+      <textarea id="feedback-notes" placeholder="Write your suggestions, what you liked, and what you would improve..."></textarea>
+
+      <div class="btn-row" style="margin-top:12px;">
+        <button onclick="submitFeedback()">✅ Submit Feedback</button>
+      </div>
+      <p id="feedback-message" class="small-text"></p>
+
+      <button class="back" onclick="showScreen('menu')">← Back to Menu</button>
+    </div>
+  </div>
+
+  <script>
+    let stream = null;
+    let currentFilter = 'none';
+    let currentLight = 1.0;
+
+    function showScreen(name) {
+      // hide all screens
+      const ids = [
+        'screen-home',
+        'screen-menu',
+        'screen-help',
+        'screen-camera',
+        'screen-makeup',
+        'screen-beard',
+        'screen-skin',
+        'screen-feedback'
+      ];
+      ids.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.style.display = 'none';
+      });
+
+      const cameraScreens = ['camera', 'makeup', 'beard', 'skin'];
+      if (cameraScreens.includes(name)) {
+        startCamera();
+      } else {
+        stopCamera();
+      }
+
+      if (name === 'home') document.getElementById('screen-home').style.display = 'block';
+      if (name === 'menu') document.getElementById('screen-menu').style.display = 'block';
+      if (name === 'help') document.getElementById('screen-help').style.display = 'block';
+      if (name === 'camera') document.getElementById('screen-camera').style.display = 'block';
+      if (name === 'makeup') document.getElementById('screen-makeup').style.display = 'block';
+      if (name === 'beard') document.getElementById('screen-beard').style.display = 'block';
+      if (name === 'skin') document.getElementById('screen-skin').style.display = 'block';
+      if (name === 'feedback') document.getElementById('screen-feedback').style.display = 'block';
+    }
+
+    async function startCamera() {
+      const videos = document.querySelectorAll('video');
+      try {
+        if (!stream) {
+          stream = await navigator.mediaDevices.getUserMedia({ video: true });
+        }
+        videos.forEach(v => {
+          v.srcObject = stream;
+          v.classList.remove('tryon-active'); // reset glow when switching screens
+        });
+        updateVideoFilter();
+      } catch (err) {
+        console.error('Camera error:', err);
+        alert('Unable to access the camera. Please check permissions or try using https.');
+      }
+    }
+
+    function stopCamera() {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+        stream = null;
+      }
+      const videos = document.querySelectorAll('video');
+      videos.forEach(v => {
+        v.srcObject = null;
+        v.classList.remove('tryon-active');
+      });
+    }
+
+    function setFilter(type, btn) {
+      currentFilter = type;
+      updateVideoFilter();
+
+      const buttons = document.querySelectorAll('.filter-btn');
+      buttons.forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+    }
+
+    function setLighting(level) {
+      currentLight = parseFloat(level);
+      updateVideoFilter();
+    }
+
+    function updateVideoFilter() {
+      const videos = document.querySelectorAll('video');
+      let base = '';
+
+      if (currentFilter === 'none') {
+        base = '';
+      } else if (currentFilter === 'soft') {
+        base = 'contrast(0.95) saturate(1.05)';
+      } else if (currentFilter === 'bright') {
+        base = 'contrast(1.05)';
+      } else if (currentFilter === 'warm') {
+        base = 'contrast(1.05) sepia(0.25) saturate(1.1)';
+      } else if (currentFilter === 'cool') {
+        base = 'contrast(1.05) hue-rotate(200deg) saturate(1.1)';
+      } else if (currentFilter === 'dramatic') {
+        base = 'contrast(1.3) saturate(1.2)';
+      } else if (currentFilter === 'makeup_glam') {
+        base = 'brightness(1.1) contrast(1.1) saturate(1.2)';
+      } else if (currentFilter === 'beard_define') {
+        base = 'contrast(1.4) saturate(1.1)';
+      } else if (currentFilter === 'skin_clear') {
+        base = 'brightness(1.05) contrast(0.98) saturate(1.05)';
+      }
+
+      const finalFilter = `${base} brightness(${currentLight})`.trim();
+      videos.forEach(v => v.style.filter = finalFilter);
+    }
+
+    function clearStatusTexts() {
+      ['status-makeup', 'status-beard', 'status-skin'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = '';
+      });
+    }
+
+    function tryOn(mode) {
+      clearStatusTexts();
+      const videos = document.querySelectorAll('video');
+
+      if (mode === 'makeup') {
+        currentFilter = 'makeup_glam';
+        currentLight = 1.15;
+        const status = document.getElementById('status-makeup');
+        if (status) {
+          status.textContent = 'Makeup Try-On is active: glam lighting, higher brightness and richer colors to check your look.';
+        }
+      } else if (mode === 'beard') {
+        currentFilter = 'beard_define';
+        currentLight = 1.0;
+        const status = document.getElementById('status-beard');
+        if (status) {
+          status.textContent = 'Beard Try-On is active: sharp contrast to highlight lines and symmetry.';
+        }
+      } else if (mode === 'skin') {
+        currentFilter = 'skin_clear';
+        currentLight = 1.05;
+        const status = document.getElementById('status-skin');
+        if (status) {
+          status.textContent = 'Skincare Try-On is active: soft, bright view to reveal texture and problem areas gently.';
+        }
+      }
+
+      updateVideoFilter();
+
+      // Add glow frame on all active videos
+      videos.forEach(v => v.classList.add('tryon-active'));
+
+      alert(`GlowMe AI Try-On mode activated for ${mode}. (Concept demo)`);
+    }
+
+    function rateExperience(mode, value) {
+      alert(`Thank you for rating the ${mode} ${value}/5 ⭐`);
+    }
+
+    function submitFeedback() {
+      const topic = document.getElementById('feedback-topic').value;
+      const stars = document.getElementById('feedback-stars').value;
+      const notes = document.getElementById('feedback-notes').value.trim();
+      const msg = document.getElementById('feedback-message');
+
+      msg.textContent = `Thank you! Your feedback on "${topic}" (${stars}★) has been recorded for this demo.`;
+      if (notes) {
+        console.log('User feedback notes:', notes);
+      }
+      alert('Feedback submitted (demo only).');
+    }
+
+    // Show homepage by default
+    showScreen('home');
+  </script>
+</body>
+</html>
